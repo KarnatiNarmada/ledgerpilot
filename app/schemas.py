@@ -1,0 +1,55 @@
+"""The shape of an extracted invoice, enforced with Pydantic.
+
+The LLM must return data that fits this schema exactly. If a field is the
+wrong type (a total that is not a number, a date that is not a date),
+validation fails loudly instead of letting bad data reach the ledger.
+
+Arithmetic is checked here in plain Python, never by the LLM.
+"""
+from datetime import date
+from decimal import Decimal
+
+from pydantic import BaseModel, Field
+
+TOLERANCE = Decimal("0.02")  # two cents of rounding is fine
+
+
+class LineItem(BaseModel):
+    description: str = Field(description="Item or service as written on the invoice")
+    quantity: Decimal = Field(description="Quantity billed")
+    unit_price: Decimal = Field(description="Price per unit")
+    amount: Decimal = Field(description="Line total as printed on the invoice")
+
+
+class ExtractedInvoice(BaseModel):
+    vendor_name: str = Field(description="Company that issued the invoice")
+    vendor_tax_id: str | None = Field(None, description="Vendor tax or VAT ID, if printed")
+    invoice_number: str
+    invoice_date: date | None = Field(None, description="Invoice date in YYYY-MM-DD")
+    due_date: date | None = None
+    po_number: str | None = Field(None, description="Purchase order number, if printed")
+    currency: str = Field("USD", description="Three-letter currency code")
+    line_items: list[LineItem]
+    subtotal: Decimal | None = None
+    tax: Decimal | None = Field(None, description="Total tax amount")
+    total: Decimal = Field(description="Amount due")
+
+
+def arithmetic_issues(inv: ExtractedInvoice) -> list[str]:
+    """Return a list of math problems on the invoice. Empty list = all good."""
+    issues = []
+    for i, line in enumerate(inv.line_items, start=1):
+        expected = (line.quantity * line.unit_price).quantize(Decimal("0.01"))
+        if abs(expected - line.amount) > TOLERANCE:
+            issues.append(
+                f"Line {i}: {line.quantity} x {line.unit_price} = {expected}, "
+                f"but the invoice says {line.amount}"
+            )
+    lines_sum = sum((l.amount for l in inv.line_items), Decimal("0"))
+    if inv.subtotal is not None and abs(lines_sum - inv.subtotal) > TOLERANCE:
+        issues.append(f"Lines add up to {lines_sum}, but the subtotal says {inv.subtotal}")
+    base = inv.subtotal if inv.subtotal is not None else lines_sum
+    expected_total = base + (inv.tax or Decimal("0"))
+    if abs(expected_total - inv.total) > TOLERANCE:
+        issues.append(f"Subtotal plus tax is {expected_total}, but the total says {inv.total}")
+    return issues

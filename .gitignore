@@ -1,0 +1,9 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+data/*.db
+data/sample_invoices/
+data/docile/
+data/results/
