@@ -12,6 +12,8 @@ class Settings(BaseSettings):
     anthropic_api_key: str = ""
     database_url: str = "sqlite:///data/ledgerpilot.db"
     extract_model: str = "claude-haiku-5-5"
+    agent_model: str = "claude-haiku-5-5"
+    agent_max_steps: int = 8
 
 
 settings = Settings()

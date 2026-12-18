@@ -4,7 +4,7 @@ An AI agent that processes vendor invoices the way an AP clerk does: it reads th
 invoice, runs a three-way match against purchase orders and goods receipts, flags
 problems in plain English, and posts the journal entry only after a human approves.
 
-**Status:** Week 1 - data, database, extraction, and an MCP server for the ledger.
+**Status:** Weeks 1-2 - data, extraction, matching rules, MCP server, and the agent loop.
 
 ## Setup
 
@@ -32,6 +32,8 @@ python -m scripts.init_db                          # create the 9 tables
 python -m data_gen.make_sample_invoices --count 20 # 20 invoice PDFs + answer files
 python -m data_gen.generate_ledger                 # vendors, POs, receipts, planted errors, labels.csv
 python -m scripts.eval_extraction --limit 10       # extract with Claude and measure accuracy (uses API credit)
+python -m scripts.eval_rules                       # matching rules vs the answer key (no API cost)
+python -m scripts.eval_agent --limit 10            # full pipeline: extract + agent review (uses API credit)
 python -m pytest                                   # tests, no API cost
 ```
 
@@ -47,6 +49,8 @@ python -m pytest                                   # tests, no API cost
 | `data_gen/make_sample_invoices.py` | Backup invoice PDFs in 3 layouts, with answer files |
 | `data_gen/generate_ledger.py` | Builds the ledger around the invoices and plants errors |
 | `app/ledger_tools.py` | Read-only ledger tools shared by the MCP server and (next) the agent |
+| `app/matching.py` | AP rules: math, vendor, duplicate, PO, three-way match (2% tolerance) |
+| `app/agent.py` | Agent loop: Claude investigates with tools, rules set the final status, every step audited |
 | `app/mcp_server.py` | MCP server exposing the ledger tools to Claude Desktop |
 | `scripts/eval_extraction.py` | Field-by-field extraction accuracy |
 | `tests/` | Tests that run without the API |

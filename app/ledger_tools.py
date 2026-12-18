@@ -85,10 +85,14 @@ def vendor_spend(vendor_name: str) -> dict:
 
 
 def find_posted_invoice(invoice_number: str, vendor_name: str | None = None) -> list[dict]:
-    """Invoices already in the ledger with this number: the duplicate check."""
+    """Invoices already POSTED with this number: the duplicate check.
+
+    Only posted invoices count. Invoices still in review (including the one
+    being reviewed right now) are not duplicates of themselves.
+    """
     with SessionLocal() as db:
         stmt = select(Invoice, Vendor.name).outerjoin(Vendor, Vendor.vendor_id == Invoice.vendor_id).where(
-            Invoice.invoice_number == invoice_number
+            Invoice.invoice_number == invoice_number, Invoice.status == "posted"
         )
         if vendor_name:
             stmt = stmt.where(Vendor.name.ilike(f"%{vendor_name}%"))
