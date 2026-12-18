@@ -10,6 +10,7 @@ FRONTEND=${1:-http://localhost:3000}
 
 gcloud run deploy "$SERVICE" \
   --source . \
+  --quiet \
   --region "$REGION" \
   --allow-unauthenticated \
   --set-secrets "ANTHROPIC_API_KEY=anthropic-api-key:latest,DATABASE_URL=database-url:latest" \

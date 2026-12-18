@@ -1,0 +1,91 @@
+# CI/CD for LedgerPilot.
+# On every push and pull request: run the backend tests (SQLite and Postgres),
+# the 100-invoice rules check, and the frontend build.
+# On a push to main, and only if all of that passed: deploy the API to Cloud Run.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ledger
+          POSTGRES_PASSWORD: ledger
+          POSTGRES_DB: ledgerpilot
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ledger" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Tests on SQLite
+        run: python -m pytest -q
+      - name: Tests on Postgres (same database type as production)
+        run: python -m pytest -q
+        env:
+          TEST_DATABASE_URL: postgresql://ledger:ledger@localhost:5432/ledgerpilot
+      - name: Rules check on 100 generated invoices (no API cost)
+        env:
+          DATABASE_URL: sqlite:///data/ci.db
+        run: |
+          python -m data_gen.make_sample_invoices --count 100
+          python -m data_gen.generate_ledger --seed 7
+          python -m scripts.eval_rules --strict
+
+  frontend:
+    name: Frontend build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_API_URL: https://example.invalid
+
+  deploy-api:
+    name: Deploy API to Cloud Run
+    needs: [backend, frontend]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: deploy-api      # one deploy at a time
+    permissions:
+      contents: read
+      id-token: write            # lets GitHub prove its identity to Google (no stored keys)
+    steps:
+      - uses: actions/checkout@v7
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v3
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+      - name: Deploy
+        run: ./deploy/4_deploy_api.sh "${{ vars.FRONTEND_URL }}"
+      - name: Smoke test the live API
+        run: |
+          URL=$(gcloud run services describe ledgerpilot-api --region us-east4 --format='value(status.url)')
+          curl --fail --silent --show-error "$URL/health"
