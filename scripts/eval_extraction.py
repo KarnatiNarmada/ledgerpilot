@@ -43,9 +43,15 @@ def main(folder: str, limit: int) -> None:
 
     correct = {f: 0 for f in FIELDS + ["line_items"]}
     tokens_in = tokens_out = 0
+    failed = []
     for pdf in files:
         truth = ExtractedInvoice.model_validate_json(pdf.with_suffix(".json").read_text())
-        result = extract_invoice(pdf)
+        try:
+            result = extract_invoice(pdf)
+        except Exception as exc:  # one bad invoice must not stop the whole evaluation
+            failed.append(pdf.name)
+            print(f"FAIL {pdf.name}  {type(exc).__name__}: {str(exc).splitlines()[0]}")
+            continue
         pred = result.invoice
         tokens_in += result.input_tokens
         tokens_out += result.output_tokens
@@ -66,7 +72,8 @@ def main(folder: str, limit: int) -> None:
             print(f"     {m}")
 
     n = len(files)
-    print(f"\nField accuracy on {n} invoices:")
+    print(f"\nFailed to extract: {len(failed)}/{n}" + (f"  {failed}" if failed else ""))
+    print(f"Field accuracy on {n} invoices (failures count as wrong):")
     for f, c in correct.items():
         print(f"  {f:15s} {c}/{n}  ({100 * c / n:.0f}%)")
     print(f"Tokens: {tokens_in} in, {tokens_out} out. Check the Console for the exact cost.")

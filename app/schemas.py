@@ -6,19 +6,37 @@ validation fails loudly instead of letting bad data reach the ledger.
 
 Arithmetic is checked here in plain Python, never by the LLM.
 """
+import re
 from datetime import date
 from decimal import Decimal
+from typing import Annotated
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, BeforeValidator, Field
 
 TOLERANCE = Decimal("0.02")  # two cents of rounding is fine
 
 
+def clean_number(value):
+    """Turn "$1,135.47" or "USD 1135.47" into "1135.47" before validation.
+
+    The model sometimes copies the currency symbol from the invoice. That is a
+    formatting difference, not wrong data, so we strip it here. Anything that
+    still is not a number after cleaning fails validation as before.
+    """
+    if isinstance(value, str):
+        cleaned = re.sub(r"[^0-9.\-]", "", value.replace(",", ""))
+        return cleaned or value
+    return value
+
+
+Amount = Annotated[Decimal, BeforeValidator(clean_number)]
+
+
 class LineItem(BaseModel):
     description: str = Field(description="Item or service as written on the invoice")
-    quantity: Decimal = Field(description="Quantity billed")
-    unit_price: Decimal = Field(description="Price per unit")
-    amount: Decimal = Field(description="Line total as printed on the invoice")
+    quantity: Amount = Field(description="Quantity billed, number only")
+    unit_price: Amount = Field(description="Price per unit, number only, no currency symbol")
+    amount: Amount = Field(description="Line total as printed, number only, no currency symbol")
 
 
 class ExtractedInvoice(BaseModel):
@@ -30,9 +48,9 @@ class ExtractedInvoice(BaseModel):
     po_number: str | None = Field(None, description="Purchase order number, if printed")
     currency: str = Field("USD", description="Three-letter currency code")
     line_items: list[LineItem]
-    subtotal: Decimal | None = None
-    tax: Decimal | None = Field(None, description="Total tax amount")
-    total: Decimal = Field(description="Amount due")
+    subtotal: Amount | None = Field(None, description="Number only, no currency symbol")
+    tax: Amount | None = Field(None, description="Total tax amount, number only")
+    total: Amount = Field(description="Amount due, number only, no currency symbol")
 
 
 def arithmetic_issues(inv: ExtractedInvoice) -> list[str]:
