@@ -24,7 +24,7 @@ from pathlib import Path
 
 from faker import Faker
 
-from app.db import SessionLocal, engine
+from app.db import SessionLocal, engine, reset_database
 from app.models import Base, GoodsReceipt, Invoice, InvoiceLine, POLine, PurchaseOrder, Vendor
 from app.schemas import ExtractedInvoice
 
@@ -111,8 +111,7 @@ def main(invoice_dir: str, error_rate: float, extra_vendors: int, seed: int) -> 
     rng = random.Random(seed)
     fake = Faker()
     Faker.seed(seed)
-    Base.metadata.drop_all(engine)
-    Base.metadata.create_all(engine)
+    reset_database()  # fresh tables, built by the Alembic migrations
 
     files = sorted(Path(invoice_dir).glob("*.json"))
     if not files:

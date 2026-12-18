@@ -1,0 +1,10 @@
+# Files NOT uploaded to Google Cloud when deploying (same as .dockerignore)
+.venv
+.env
+.git
+data
+web
+tests
+docs
+__pycache__
+*.pyc

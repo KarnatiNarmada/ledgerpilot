@@ -33,6 +33,9 @@ export type Dashboard = {
   waiting_for_review: number;
   needs_review_share: number;
   exceptions_by_type: Record<string, number>;
+  agent_concerns: number;
+  uploads_today: number;
+  daily_upload_limit: number | null;
   amount_posted: string;
 };
 

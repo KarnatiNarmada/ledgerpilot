@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ErrorNotice } from "@/components/Notice";
 import { StatusBadge } from "@/components/StatusBadge";
 import { api, label, type UploadResult } from "@/lib/api";
@@ -10,6 +10,11 @@ export default function UploadPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<UploadResult | null>(null);
+  const [quota, setQuota] = useState<{ used: number; limit: number | null } | null>(null);
+
+  useEffect(() => {
+    api.dashboard().then((d) => setQuota({ used: d.uploads_today, limit: d.daily_upload_limit })).catch(() => {});
+  }, [result]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -40,6 +45,10 @@ export default function UploadPage() {
           {busy ? "Reading and reviewing… (about 5-10 seconds)" : "Upload and review"}
         </button>
       </form>
+
+      {quota?.limit && (
+        <p className="text-xs text-slate-500">Public demo: {Math.max(0, quota.limit - quota.used)} of {quota.limit} uploads left today.</p>
+      )}
 
       {error && <ErrorNotice message={error} />}
 

@@ -50,7 +50,10 @@ export default function DashboardPage() {
 
       <section className="rounded-xl border border-slate-200 bg-white p-5">
         <h2 className="font-medium">Exceptions by type</h2>
-        <p className="mb-4 text-sm text-slate-500">Every problem the rules or the agent have recorded.</p>
+        <p className="mb-4 text-sm text-slate-500">
+          Problems recorded by the rules. The agent also wrote {data.agent_concerns} explanation
+          {data.agent_concerns === 1 ? "" : "s"} for clerks, shown on each invoice.
+        </p>
         {exceptions.length === 0 ? (
           <p className="text-sm text-slate-500">No exceptions yet.</p>
         ) : (

@@ -1,24 +1,24 @@
 invoice_file,expected_exception,po_number,detail
 sample_001,none,PO-20260001,
-sample_002,duplicate_invoice,PO-20260002,Invoice INV-33865 was already posted
+sample_002,none,PO-20260002,
 sample_003,none,PO-20260003,
 sample_004,none,PO-20260004,
-sample_005,duplicate_invoice,PO-20260005,Invoice INV-51391 was already posted
-sample_006,quantity_mismatch,PO-20260006,"Line 1: billed 12, received 10"
+sample_005,duplicate_invoice,PO-20260005,Invoice INV-31417 was already posted
+sample_006,none,PO-20260006,
 sample_007,none,PO-20260007,
 sample_008,none,PO-20260008,
-sample_009,quantity_mismatch,PO-20260009,"Line 1: billed 21, received 17"
+sample_009,price_mismatch,PO-20260009,"Line 1: PO price 199.20, invoice price 215.14 (about 8% higher)"
 sample_010,none,PO-20260010,
 sample_011,none,PO-20260011,
 sample_012,none,PO-20260012,
 sample_013,none,PO-20260013,
-sample_014,duplicate_invoice,PO-20260014,Invoice INV-86108 was already posted
+sample_014,none,PO-20260014,
 sample_015,none,PO-20260015,
-sample_016,none,PO-20260016,
+sample_016,missing_po,PO-20260016,No purchase order PO-20260016 exists in the ledger
 sample_017,none,PO-20260017,
 sample_018,none,PO-20260018,
-sample_019,duplicate_invoice,PO-20260019,Invoice INV-81869 was already posted
-sample_020,missing_po,PO-20260020,No purchase order PO-20260020 exists in the ledger
+sample_019,none,PO-20260019,
+sample_020,price_mismatch,PO-20260020,"Line 1: PO price 41.80, invoice price 45.14 (about 8% higher)"
 sample_021,none,PO-20260021,
 sample_022,none,PO-20260022,
 sample_023,none,PO-20260023,

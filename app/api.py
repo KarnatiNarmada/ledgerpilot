@@ -15,6 +15,7 @@ The API only calls functions that already exist and are tested (process_invoice,
 approve_and_post, reject_invoice), so the rules still live in one place.
 """
 import uuid
+from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 
@@ -36,7 +37,7 @@ STATUSES = {"received", "ready", "needs_review", "posted", "rejected"}
 
 app = FastAPI(title="LedgerPilot API", version="0.1.0",
               description="AI accounts payable agent: upload invoices, review exceptions, approve and post.")
-app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origin_list, allow_methods=["*"], allow_headers=["*"])
 
 
 class ApproveBody(BaseModel):
@@ -60,6 +61,14 @@ def _summary(inv: Invoice, vendor: str | None, open_count: int) -> dict:
             "open_exceptions": open_count}
 
 
+def uploads_today() -> int:
+    """Invoices processed since midnight UTC (each one costs API credit)."""
+    midnight = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0, tzinfo=None)
+    with SessionLocal() as db:
+        return db.scalar(select(func.count()).select_from(AuditLog).where(
+            AuditLog.step.in_(["received", "extraction_failed"]), AuditLog.created_at >= midnight)) or 0
+
+
 @app.get("/health")
 def health():
     with SessionLocal() as db:
@@ -71,6 +80,9 @@ def health():
 def upload_invoice(file: UploadFile = File(...)):
     if not settings.anthropic_api_key:
         raise HTTPException(503, "The server has no Anthropic API key configured.")
+    if settings.demo_daily_upload_limit and uploads_today() >= settings.demo_daily_upload_limit:
+        raise HTTPException(429, "The public demo has reached today's upload limit. Please try again tomorrow, "
+                                 "or browse the invoices already in the review queue.")
     data = file.file.read(MAX_UPLOAD_BYTES + 1)
     if len(data) > MAX_UPLOAD_BYTES:
         raise HTTPException(413, "The file is larger than 5 MB.")
@@ -168,8 +180,12 @@ def reject(invoice_id: int, body: RejectBody):
 def dashboard():
     with SessionLocal() as db:
         by_status = dict(db.execute(select(Invoice.status, func.count()).group_by(Invoice.status)).all())
-        by_type = dict(db.execute(select(ExceptionRecord.type, func.count())
-                                  .group_by(ExceptionRecord.type)).all())
+        all_types = dict(db.execute(select(ExceptionRecord.type, func.count())
+                                    .group_by(ExceptionRecord.type)).all())
+        # Agent concerns are mostly Claude explaining a problem a rule already recorded,
+        # so they are counted separately instead of double-counting problems.
+        agent_concerns = all_types.pop("agent_concern", 0)
+        by_type = all_types
         posted_amount = db.scalar(select(func.coalesce(func.sum(Invoice.total), 0))
                                   .where(Invoice.status == "posted"))
     reviewed = sum(by_status.get(s, 0) for s in ("ready", "needs_review", "posted", "rejected"))
@@ -178,5 +194,8 @@ def dashboard():
         "waiting_for_review": by_status.get("ready", 0) + by_status.get("needs_review", 0),
         "needs_review_share": round(by_status.get("needs_review", 0) / reviewed, 3) if reviewed else 0.0,
         "exceptions_by_type": by_type,
+        "agent_concerns": agent_concerns,
+        "uploads_today": uploads_today(),
+        "daily_upload_limit": settings.demo_daily_upload_limit or None,
         "amount_posted": _money(posted_amount),
     }

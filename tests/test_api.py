@@ -74,3 +74,15 @@ def test_upload_checks_and_runs_pipeline(tmp_path, monkeypatch):
     saved = list((tmp_path / "uploads").glob("*.pdf"))
     assert len(saved) == 1 and "evil" not in saved[0].name  # uploaded file name is never used
     assert client.get(f"/invoices/{r.json()['invoice_id']}/pdf").status_code == 200
+
+
+def test_demo_limit_and_dashboard_split(tmp_path, monkeypatch):
+    seed(tmp_path, monkeypatch)
+    monkeypatch.setattr(settings, "anthropic_api_key", "test-key")
+    dash = client.get("/dashboard").json()
+    assert "agent_concern" not in dash["exceptions_by_type"] and dash["agent_concerns"] >= 1
+    assert dash["uploads_today"] == 2  # the two invoices seeded above
+
+    monkeypatch.setattr(settings, "demo_daily_upload_limit", 2)
+    r = client.post("/invoices", files={"file": ("x.pdf", b"%PDF-1.4", "application/pdf")})
+    assert r.status_code == 429 and "limit" in r.json()["detail"]

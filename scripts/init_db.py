@@ -1,11 +1,15 @@
-"""Create all tables. Run once: python -m scripts.init_db
+"""Create (or upgrade) the tables with Alembic migrations: python -m scripts.init_db
 
-Week 2 replaces this with Alembic migrations, which track every schema change.
+This is safe to run on a database that already has data: it only applies
+migrations that have not run yet. To wipe everything and start over, use
+data_gen.generate_ledger, which resets the database first.
 """
-from app.db import engine
-from app.models import Base
+from pathlib import Path
+
+from alembic import command
+from alembic.config import Config
 
 if __name__ == "__main__":
-    Base.metadata.drop_all(engine)
-    Base.metadata.create_all(engine)
-    print("Tables created:", ", ".join(sorted(Base.metadata.tables)))
+    root = Path(__file__).resolve().parents[1]
+    command.upgrade(Config(str(root / "alembic.ini")), "head")
+    print("Database is at the latest migration.")
