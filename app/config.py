@@ -14,6 +14,8 @@ class Settings(BaseSettings):
     extract_model: str = "claude-haiku-5-5"
     agent_model: str = "claude-haiku-5-5"
     agent_max_steps: int = 8
+    # Web pages allowed to call the API from a browser (the Next.js app)
+    cors_origins: list[str] = ["http://localhost:3000"]
 
 
 settings = Settings()
