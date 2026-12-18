@@ -1,0 +1,101 @@
+invoice_file,expected_exception,po_number,detail
+sample_001,none,PO-20260001,
+sample_002,duplicate_invoice,PO-20260002,Invoice INV-33865 was already posted
+sample_003,none,PO-20260003,
+sample_004,none,PO-20260004,
+sample_005,duplicate_invoice,PO-20260005,Invoice INV-51391 was already posted
+sample_006,quantity_mismatch,PO-20260006,"Line 1: billed 12, received 10"
+sample_007,none,PO-20260007,
+sample_008,none,PO-20260008,
+sample_009,quantity_mismatch,PO-20260009,"Line 1: billed 21, received 17"
+sample_010,none,PO-20260010,
+sample_011,none,PO-20260011,
+sample_012,none,PO-20260012,
+sample_013,none,PO-20260013,
+sample_014,duplicate_invoice,PO-20260014,Invoice INV-86108 was already posted
+sample_015,none,PO-20260015,
+sample_016,none,PO-20260016,
+sample_017,none,PO-20260017,
+sample_018,none,PO-20260018,
+sample_019,duplicate_invoice,PO-20260019,Invoice INV-81869 was already posted
+sample_020,missing_po,PO-20260020,No purchase order PO-20260020 exists in the ledger
+sample_021,none,PO-20260021,
+sample_022,none,PO-20260022,
+sample_023,none,PO-20260023,
+sample_024,missing_po,PO-20260024,No purchase order PO-20260024 exists in the ledger
+sample_025,none,PO-20260025,
+sample_026,none,PO-20260026,
+sample_027,quantity_mismatch,PO-20260027,"Line 1: billed 35, received 28"
+sample_028,none,PO-20260028,
+sample_029,none,PO-20260029,
+sample_030,none,PO-20260030,
+sample_031,none,PO-20260031,
+sample_032,none,PO-20260032,
+sample_033,none,PO-20260033,
+sample_034,none,PO-20260034,
+sample_035,none,PO-20260035,
+sample_036,none,PO-20260036,
+sample_037,none,PO-20260037,
+sample_038,none,PO-20260038,
+sample_039,missing_po,PO-20260039,No purchase order PO-20260039 exists in the ledger
+sample_040,price_mismatch,PO-20260040,"Line 3: PO price 270.24, invoice price 291.86 (about 8% higher)"
+sample_041,duplicate_invoice,PO-20260041,Invoice INV-73044 was already posted
+sample_042,none,PO-20260042,
+sample_043,quantity_mismatch,PO-20260043,"Line 1: billed 25, received 20"
+sample_044,none,PO-20260044,
+sample_045,none,PO-20260045,
+sample_046,none,PO-20260046,
+sample_047,none,PO-20260047,
+sample_048,price_mismatch,PO-20260048,"Line 1: PO price 190.87, invoice price 206.14 (about 8% higher)"
+sample_049,none,PO-20260049,
+sample_050,duplicate_invoice,PO-20260050,Invoice INV-38103 was already posted
+sample_051,duplicate_invoice,PO-20260051,Invoice INV-78461 was already posted
+sample_052,none,PO-20260052,
+sample_053,none,PO-20260053,
+sample_054,none,PO-20260054,
+sample_055,unknown_vendor,PO-20260055,Vendor 'Gamble and Sons' left out of the vendor master
+sample_056,none,PO-20260056,
+sample_057,missing_po,PO-20260057,No purchase order PO-20260057 exists in the ledger
+sample_058,none,PO-20260058,
+sample_059,missing_po,PO-20260059,No purchase order PO-20260059 exists in the ledger
+sample_060,none,PO-20260060,
+sample_061,none,PO-20260061,
+sample_062,none,PO-20260062,
+sample_063,none,PO-20260063,
+sample_064,none,PO-20260064,
+sample_065,duplicate_invoice,PO-20260065,Invoice INV-77317 was already posted
+sample_066,quantity_mismatch,PO-20260066,"Line 4: billed 27, received 22"
+sample_067,none,PO-20260067,
+sample_068,none,PO-20260068,
+sample_069,duplicate_invoice,PO-20260069,Invoice INV-97969 was already posted
+sample_070,none,PO-20260070,
+sample_071,none,PO-20260071,
+sample_072,none,PO-20260072,
+sample_073,none,PO-20260073,
+sample_074,quantity_mismatch,PO-20260074,"Line 1: billed 15, received 12"
+sample_075,duplicate_invoice,PO-20260075,Invoice INV-52304 was already posted
+sample_076,duplicate_invoice,PO-20260076,Invoice INV-70119 was already posted
+sample_077,none,PO-20260077,
+sample_078,none,PO-20260078,
+sample_079,none,PO-20260079,
+sample_080,none,PO-20260080,
+sample_081,none,PO-20260081,
+sample_082,none,PO-20260082,
+sample_083,price_mismatch,PO-20260083,"Line 4: PO price 27.69, invoice price 29.90 (about 8% higher)"
+sample_084,none,PO-20260084,
+sample_085,none,PO-20260085,
+sample_086,missing_po,PO-20260086,No purchase order PO-20260086 exists in the ledger
+sample_087,missing_po,PO-20260087,No purchase order PO-20260087 exists in the ledger
+sample_088,duplicate_invoice,PO-20260088,Invoice INV-37698 was already posted
+sample_089,none,PO-20260089,
+sample_090,none,PO-20260090,
+sample_091,missing_po,PO-20260091,No purchase order PO-20260091 exists in the ledger
+sample_092,unknown_vendor,PO-20260092,Vendor 'Wilson PLC' left out of the vendor master
+sample_093,none,PO-20260093,
+sample_094,none,PO-20260094,
+sample_095,quantity_mismatch,PO-20260095,"Line 1: billed 36, received 29"
+sample_096,none,PO-20260096,
+sample_097,none,PO-20260097,
+sample_098,duplicate_invoice,PO-20260098,Invoice INV-49143 was already posted
+sample_099,none,PO-20260099,
+sample_100,none,PO-20260100,
