@@ -7,3 +7,5 @@ data/*.db
 data/sample_invoices/
 data/docile/
 data/results/
+data/injection_invoices/
+data/injection_labels.csv

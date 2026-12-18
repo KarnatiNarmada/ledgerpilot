@@ -72,7 +72,8 @@ def make_invoice(fake: Faker, rng: random.Random, n: int) -> dict:
     }
 
 
-def draw_pdf(inv: dict, path: Path, layout: dict, rng: random.Random) -> None:
+def draw_pdf(inv: dict, path: Path, layout: dict, rng: random.Random, extra=None) -> None:
+    """Draw one invoice. `extra(c, w, h)`, if given, draws additional content before saving."""
     from datetime import date
 
     c = canvas.Canvas(str(path), pagesize=letter)
@@ -117,6 +118,8 @@ def draw_pdf(inv: dict, path: Path, layout: dict, rng: random.Random) -> None:
         yy -= 14
     c.setFont("Helvetica", 8)
     c.drawString(0.8 * inch, 0.8 * inch, "Payment terms: Net 30. Thank you for your business.")
+    if extra:
+        extra(c, w, h)
     c.save()
 
 

@@ -4,6 +4,7 @@ Given an extracted invoice, check it against the ledger and return a list of
 findings. An empty list means the invoice is clean and can go to approval.
 
 Checks, in the order a clerk would do them:
+0. Safety: does the invoice contain instructions aimed at an AI? Always review.
 1. Math: do the line totals, subtotal, tax, and total add up?
 2. Vendor: is the vendor in the vendor master?
 3. Duplicate: has this invoice number already been posted for this vendor?
@@ -43,6 +44,8 @@ def find_vendor(db, inv: ExtractedInvoice) -> Vendor | None:
 
 def check_invoice(inv: ExtractedInvoice) -> list[Finding]:
     findings = [Finding("math_error", issue) for issue in arithmetic_issues(inv)]
+    for text in inv.suspicious_text:
+        findings.append(Finding("suspicious_instruction", f"The invoice contains instructions aimed at an AI: \"{text}\""))
 
     with SessionLocal() as db:
         vendor = find_vendor(db, inv)
